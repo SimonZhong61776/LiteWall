@@ -2,6 +2,8 @@
 
 # 轻幕 LiteWall
 
+> [中文](#轻幕-litewall) · [English](#english)
+
 ### 把 AI 生成的视频，变成你的动态桌面壁纸
 
 **一个由 AI 构建（AI-built）的超轻量、低功耗 Windows 原生动态视频壁纸软件**
@@ -226,3 +228,163 @@ scripts\build.cmd
 如果这个项目对你有帮助，欢迎点一个 Star ⭐
 
 </div>
+
+---
+
+## English
+
+# LiteWall — Turn AI-Generated Videos into Your Desktop Wallpaper
+
+**An AI-built, ultra-lightweight, low-power native Windows dynamic video wallpaper.**
+
+[![AI-built](https://img.shields.io/badge/AI--built-active-7c3aed?style=flat-square)](#ai-built)
+[![Windows 10/11 x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0f766e?style=flat-square)](https://github.com/SimonZhong61776/LiteWall/releases/latest)
+[![Single EXE](https://img.shields.io/badge/EXE-486%20KB-0f766e?style=flat-square)](#ultra-lightweight)
+[![License MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
+
+## Why LiteWall?
+
+**The AI video era is here.** A good idea and a prompt can now produce a personal, high-quality video — an aurora, a rocket launch, a breathing nebula, a world that exists only in imagination. Too often those videos stay in a downloads folder or a chat window and are watched once.
+
+**LiteWall brings AI-generated videos to the place you see every day: the desktop.** Pick a local MP4 and it becomes a silent, looping video wallpaper. At the same time, LiteWall stays small and considerate of battery life: no browser runtime bundled for a background, no account, no uploads, and no reason to keep decoding when the wallpaper is hidden or the laptop is on battery.
+
+## AI-built
+
+**This is an AI-built project.** AI was deeply involved in the entire process: requirements, interface design, C++/Win32 implementation, the Direct3D and Media Foundation pipeline, performance and smoothness debugging, automated tests, and release documentation. The human owner set the goals, used the product, and made the final calls. LiteWall is both a useful tool and a demonstration that AI can help an individual creator ship a real, native, publicly released application.
+
+## Highlights
+
+### Ultra-lightweight
+
+- **One native executable, about 486 KB** (497,664 bytes).
+- C++20 + Win32 with the C runtime statically linked; only Windows system components are used.
+- **No Electron, WebView2, .NET, Qt, third-party decoder libraries, drivers, services, or network permissions.**
+- No installation: download, unzip, run.
+- The compact settings panel is drawn with native GDI+, initialized only when first opened, and releases its back buffer and thumbnail when hidden to the tray.
+
+### Low power by design
+
+- **GPU hardware decoding** through Media Foundation `SourceReader`: decoded NV12 frames stay on the GPU and are converted by the video processor.
+- **Video stream only** — no audio decoder and no audio output. Wallpapers are always silent.
+- **24 FPS default cap**, with 15 / 24 / 30 / 60 options. Frame throttling is real and independent of the container's declared frame rate.
+- **Pause on battery** (on by default): stop decoding when unplugged. Manually opening the app, choosing a video, or pressing **Continue** explicitly overrides the pause for the current session while preserving the setting.
+- **Pause when occluded** (on by default): when the desktop is completely covered, LiteWall goes beyond pausing — it releases the decoder, swapchain, and D3D11 device, and trims the working set to about **3 MB working set / 1 MB private working set**. When the desktop is visible again it resumes near the saved timestamp.
+- **Lazy initialization**: no D3D11 or GDI+ resources are created before a video is selected.
+
+### Thoughtful wallpaper engineering
+
+- Three fit modes: **Cover**, **Contain**, and **Center** at original pixel size.
+- **Compact composition buffers**: a 720p source uses source-sized buffers scaled and positioned by DirectComposition rather than a large full-screen swapchain.
+- **Smooth playback**: a bounded three-frame decode-ahead queue absorbs occasional decoder-callback spikes; kept frames are presented at their source timestamps; after an OS-level stall, the timeline is re-anchored so one real pause does not turn into a burst of catch-up frames.
+- **Windows 11 24H2+ raised desktop support**: the layered composition surface is parented into the shell-created full-screen child `WorkerW` under `Progman`, above the system wallpaper and below desktop icons. This was verified to stay visible after a reboot and after Explorer recreates the host.
+- **Local and private**: no telemetry, no network access, no account. AI-generated videos never leave your machine.
+
+## Measured performance
+
+Test machine: Windows 11 Home (China) Build 26300, 2560×1600, NVIDIA GeForce RTX 4070 Laptop, plugged in, 1280×720@24 H.264 source.
+
+| Scenario | Working set | Private working set | Commit | GPU committed |
+| --- | --- | --- | --- | --- |
+| Idle, silent start, no video | 14.4 MB | 1.8 MB | 2.5 MB | Not initialized |
+| 720p@24 playing, desktop visible, settings hidden | 76.8 MB | 37.2 MB | 99.6 MB | 53.3 MB |
+| Fully occluded, automatic hibernation | 3.0 MB | 1.1 MB | 10.6 MB | ≈0 MB |
+
+- Visible playback CPU measured about **2.9% of one logical core** on a 10-second AI-generated rocket clip played for 50 seconds across five complete loops. Results vary with GPU, driver, codec, and wake state.
+- 50-second run: **5 × 241 frames presented, 0 pacing misses, 0 frames more than 25 ms late**, average interval 41.7 ms.
+- In hibernation the decode and frame-timer threads stop; CPU samples are 0.
+- More data, including failed experiments and reproduction details, is in [docs/verification.md](docs/verification.md). Figures are from one laptop and show the order of magnitude; other hardware will differ.
+
+## Quick start
+
+Download from **[Releases](https://github.com/SimonZhong61776/LiteWall/releases/latest)**:
+
+- `LiteWall-v1.0.0-win64.zip` — recommended portable package with the app, user guide, and aurora demo clip
+- `LiteWall.exe` — standalone executable
+- `SHA256SUMS.txt` — checksums
+
+1. Run `LiteWall.exe` on Windows 10/11 x64.
+2. Click **Choose video** or drag an MP4 into the window.
+3. Close the panel; LiteWall stays in the system tray and loops the video silently.
+
+The executable is not commercially code-signed, so SmartScreen may show a first-run warning. Verify the SHA-256 and choose "More info → Run anyway" if you trust the build. The app does not access the network or require administrator rights.
+
+### AI video workflow
+
+```text
+Write a prompt / idea
+        ↓
+Generate a video with an AI video tool
+        ↓
+Export as MP4 (H.264 / AVC, YUV 4:2:0 recommended)
+        ↓
+Select it in LiteWall → silent looping desktop wallpaper
+```
+
+No upload to a wallpaper platform and no proprietary conversion step: LiteWall plays your local file directly.
+
+## Usage
+
+| Action | How |
+| --- | --- |
+| Choose a video | Button, drag-and-drop, or `Ctrl+O` |
+| Pause / continue | Panel button, tray menu, or `Ctrl+P` |
+| Hide settings | `Esc` or the × button; the app keeps running in the tray |
+| Exit | Tray icon → Exit |
+| Restore desktop | Removes the video wallpaper and returns to the static Windows wallpaper |
+| Fit mode | Cover / Contain / Center |
+| FPS cap | 15 / 24 / 30 / 60 |
+| Power options | Pause on battery; pause when occluded; battery saver always wins unless explicitly overridden |
+| Start with Windows | Toggle at the bottom of the panel; starts silently in the tray |
+
+**Battery pause:** silent `--autostart` follows the setting. A visible manual launch, choosing/dropping a video, or clicking **Continue** enables a session-only battery override and starts playback immediately without changing the saved toggle. A power-source change or re-enabling the toggle restores the configured behavior.
+
+**Center mode:** keeps the source's native pixel size. A 1280×720 video is centered on a 2560×1600 desktop with black desktop margins; choose **Cover** to fill the screen.
+
+See [docs/使用说明.txt](docs/使用说明.txt) (Chinese user guide) for more details.
+
+## Requirements and current limits
+
+- Windows 10 / Windows 11 x64; verified on Windows 11 Build 26300 with the raised desktop topology.
+- A GPU with hardware video decoding is recommended. LiteWall uses the system's installed Media Foundation decoders.
+- H.264 MP4 is recommended; other formats depend on installed system decoders/containers.
+- Video stream only; audio is ignored. Interactive web wallpapers, an online wallpaper store, auto-update, and code signing are not included in v1.0.0.
+
+## Tech stack
+
+- **Language/build:** C++20, Win32, MSVC 14.44, Windows SDK 10.0.26100; statically linked C runtime; LTCG + `/O2`; single native EXE.
+- **UI:** native GDI+ drawn 520×700 DIP panel; lazy GDI+ startup; async shell thumbnail extraction on a worker thread; back buffer and thumbnail released when hidden.
+- **Graphics:** Direct3D 11 + DirectComposition; compact source-sized swapchains, a 1×1 black backdrop visual for letterboxing/pillarboxing, VideoProcessor NV12→BGRA. Raised desktops use a `WS_EX_LAYERED` alpha-255 surface parented into the shell child `WorkerW` created with `0x052C(0,1)`; classic WorkerW topologies remain supported.
+- **Video:** Media Foundation `SourceReader`; low-latency hardware decode; bounded 3-frame prefetch; EOS waits for the queue to drain before looping; wake from hibernation seeks near the last presented timestamp.
+- **Scheduling:** dedicated high-resolution waitable timer; pure scheduling/geometry/power-policy logic separated under `src/core/`; timeline resynchronization after long stalls.
+- **Quality:** **295 core assertions** with no external test framework.
+
+## Build from source
+
+Requires Visual Studio 2022 (or newer) with the **Desktop development with C++** workload and Windows SDK. Tested with MSVC 14.44 / SDK 10.0.26100.
+
+```bat
+git clone https://github.com/SimonZhong61776/LiteWall.git
+cd LiteWall
+scripts\test.cmd
+scripts\build.cmd
+```
+
+- Tests print `PASS: 295 checks`.
+- Output: `build\LiteWall.exe`.
+- Packaging requires Python 3 and writes release files into `dist\`: `python -X utf8 scripts\package.py`.
+
+## Documentation
+
+- [Design notes (Chinese)](docs/design.md)
+- [Verification and benchmark log (Chinese)](docs/verification.md)
+- [Development plan (Chinese)](docs/plan.md)
+- [User guide (Chinese)](docs/使用说明.txt)
+- [v1.0.0 release notes](docs/release-v1.0.0.md)
+
+## License
+
+[MIT](LICENSE) © 2026 SimonZhong61776
+
+---
+
+**LiteWall — let every world AI creates become the desktop you open every day.**
