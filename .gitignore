@@ -1,0 +1,26 @@
+# Build output and local test artifacts
+/build/
+/build_test/
+/artifacts/
+/dist/
+/dist_test/
+*.obj
+*.res
+*.pdb
+*.lib
+*.exp
+*.ilk
+*.log
+
+# Editor and local settings
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+desktop.ini
+
+# Downloaded or generated private material
+*.tmp
+*.bak
