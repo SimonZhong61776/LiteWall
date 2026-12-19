@@ -32,7 +32,7 @@ AI 视频生成让每个人都能用提示词创造自己的画面；LiteWall �
 | --- | --- |
 | `LiteWall-v1.0.0-win64.zip` | 推荐；含主程序、使用说明与极光演示片，解压即用 |
 | `LiteWall.exe` | 单文件主程序（Windows 10/11 x64） |
-| `使用说明.txt` | 简明操作与省电说明 |
+| `LiteWall-user-guide-zh.txt` | 简明操作与省电说明 |
 | `SHA256SUMS.txt` | 校验值 |
 
 可执行文件未做商业代码签名，首次运行可能出现 SmartScreen 提示；请核对校验值后运行。软件不联网、不需要管理员权限。
